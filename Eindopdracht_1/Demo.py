@@ -18,6 +18,4 @@ file_source = DATA_DIR / "sensor_readings.csv"
 for i, reading in enumerate(load_readings(file_source)):
     if isinstance(reading, TemperatureReading):
         reading_InFahrenheit = reading.to_fahrenheit()
-        print(reading_InFahrenheit.as_dict())
-
-print("\n".join(reading_InFahrenheit))
+        #print(reading_InFahrenheit.as_dict())

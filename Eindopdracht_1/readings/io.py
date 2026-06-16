@@ -15,22 +15,30 @@ def save_readings(path, Readings):
             readings_text.append(reading.as_dict())
         else:
             raise InvalidReadingError("Input is not a valid sensor reading.")
-    with open("output_readings.csv", "w", newline="", encoding="utf-8") as out:
+    with open(path, "w", newline="") as out:
         writer = csv.writer(out)
         writer.writerows(readings_text)
 
 def load_readings(path):
     # YOUR CODE HERE — skip malformed rows, warn to stdout
+    errors = 0
+    succesvol = 0
     with open(path) as file_opened:
         lines = file_opened.readlines()
         for i, line in enumerate(lines[1::], start=1):
             try:
                 strip = line.split(",")
                 if strip[3][0:-1] == "Temp":
-                    #print("dit werkt")
-                    yield TemperatureReading(timestamp=strip[0],value=strip[1],unit=strip[2])
+                    #print(strip)
+                    yield TemperatureReading(timestamp=strip[0],value=float(strip[1]),unit=str(strip[2]))
                 elif strip[3][0:-1]== "Press":
                     #print("dit werkt")
                     yield PressureReading(strip[0], strip[1], strip[2])
-            except:
-                print(f"Input is niet correct op regel {i}: \n{line}")
+                else:
+                    print(f"WARN line {i}: unknown type {strip[3][0:-1]!r}")
+                succesvol +=1
+            except TypeError:
+                print("Type Error !")
+            except ValueError:
+                errors +=1
+    print(f"Er waren {succesvol} succesvolle metingen.\n Er waren {errors} fouten gevonden.")
